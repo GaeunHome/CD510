@@ -2,7 +2,7 @@
 
 [![Java](https://img.shields.io/badge/Java-JSP-ED8B00)](https://www.oracle.com/java/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1)](https://www.mysql.com/)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3)](https://getbootstrap.com/)
+[![Tomcat](https://img.shields.io/badge/Tomcat-10.0-F8DC75)](https://tomcat.apache.org/)
 
 一個以販售專輯為主題的電商購物網站，具備會員系統、商品瀏覽、購物車、訂單記錄與後台管理功能。
 
@@ -17,7 +17,7 @@
 
 | 類別 | 技術 |
 |------|------|
-| **前端** | HTML, CSS, JavaScript, Bootstrap |
+| **前端** | HTML, CSS, JavaScript |
 | **後端** | JSP (Java Server Pages) |
 | **資料庫** | MySQL 8.0 |
 | **伺服器** | Apache Tomcat 10.0 |
@@ -35,7 +35,7 @@
 3. 註冊時若帳號重複，會彈出視窗提示並讓顧客重新輸入帳號。
 4. 登入時若帳號錯誤，會彈出視窗提示並要求重新登入。
 5. 登入時若密碼錯誤，會彈出視窗提示並要求顧客重新輸入密碼。
-6. 已建立防止 SQL Injection 的功能，確保資料庫安全。
+6. 登入驗證使用 PreparedStatement 防止 SQL Injection（其他頁面仍以字串組合 SQL）。
 
 ### 商品頁面展示
 
@@ -70,7 +70,7 @@
 
 ### 後台管理
 
-1. 只有管理員可進入該頁面，非管理員會看到提示視窗並無法進入。
+1. 以管理員帳號（`vip` 資料表中 `vip_id` 為 1 的帳號）登入後會導向後台；後台頁面本身未檢查登入狀態。
 2. 管理員可使用管理員帳號與密碼登入後台介面，並透過後台功能：
    - 新增商品
    - 刪除商品
@@ -80,7 +80,7 @@
 
 ## 技術架構
 
-- **前端**：使用 HTML, CSS, JavaScript 和 Bootstrap 進行網頁設計，確保響應式設計和良好的使用者體驗。
+- **前端**：使用 HTML, CSS, JavaScript 進行網頁設計，確保響應式設計和良好的使用者體驗。
 - **後端**：使用 JSP 技術來實現動態頁面渲染，與 MySQL 資料庫進行資料交互，並使用 Tomcat 10.0 作為應用伺服器來部署和執行網站。
 - **資料庫**：使用 MySQL 來儲存商品資料、顧客資訊、訂單記錄等，並確保數據一致性與安全性。
 
@@ -92,63 +92,67 @@
 
 ```
 CD510/
-├── config.jsp                  # 資料庫連線設定
-│
-├── pages/                      # 前台頁面
-│   ├── index.jsp               # 首頁
-│   ├── chinese.jsp             # 華語專輯頁
-│   ├── korea.jsp               # 韓語專輯頁
-│   ├── japan.jsp               # 日語專輯頁
-│   ├── english.jsp             # 英語專輯頁
-│   ├── product.jsp             # 商品詳情頁
-│   ├── search.jsp              # 搜尋功能
-│   └── aboutus.jsp             # 關於我們
-│
-├── auth/                       # 會員認證
-│   ├── login.jsp               # 登入頁面
-│   ├── signup.jsp              # 註冊頁面
-│   ├── logout.jsp              # 登出
-│   ├── check.jsp               # 登入驗證
-│   ├── issignin.jsp            # 登入狀態檢查
-│   ├── setup.jsp               # 會員設定
-│   ├── updatemember.jsp        # 更新會員資料
-│   └── addvip.jsp              # 註冊處理
-│
-├── cart/                       # 購物車與訂單
-│   ├── car.jsp                 # 購物車頁面
-│   ├── addtocar.jsp            # 加入購物車
-│   ├── shopcar_drop.jsp        # 移除購物車商品
-│   ├── buy.jsp                 # 結帳處理
-│   └── order.jsp               # 訂單記錄
-│
-├── admin/                      # 後台管理
-│   ├── back_manage.jsp         # 管理主頁
-│   ├── back_new.jsp            # 新增商品頁
-│   ├── back_reset.jsp          # 修改商品頁
-│   ├── back_delete.jsp         # 刪除商品頁
-│   ├── addproduct.jsp          # 新增商品處理
-│   ├── alterproduct.jsp        # 修改商品處理
-│   ├── deleteproduct.jsp       # 刪除商品處理
-│   └── resetproduct.jsp        # 重設商品處理
-│
-├── misc/                       # 其他功能
-│   ├── add.jsp                 # 評論功能
-│   ├── add2.jsp                # 評論功能（二）
-│   ├── response.jsp            # 回饋表單
-│   └── return.jsp              # 返回處理
-│
-├── assets/
-│   ├── css/                    # 樣式表
-│   ├── js/                     # JavaScript
-│   └── images/                 # 商品圖片與素材
+├── src/                            # 網站根目錄（部署到 Tomcat 的內容）
+│   ├── index.jsp                   # 入口，導向 pages/index.jsp
+│   ├── config.jsp                  # 資料庫連線設定（auth/ 部分頁面引用）
+│   │
+│   ├── pages/                      # 前台頁面
+│   │   ├── index.jsp               # 首頁
+│   │   ├── chinese.jsp             # 華語專輯頁
+│   │   ├── korea.jsp               # 韓語專輯頁
+│   │   ├── japan.jsp               # 日語專輯頁
+│   │   ├── english.jsp             # 英語專輯頁
+│   │   ├── product.jsp             # 商品詳情頁
+│   │   ├── search.jsp              # 搜尋功能
+│   │   └── aboutus.jsp             # 關於我們
+│   │
+│   ├── auth/                       # 會員認證
+│   │   ├── login.jsp               # 登入頁面
+│   │   ├── signup.jsp              # 註冊頁面
+│   │   ├── logout.jsp              # 登出
+│   │   ├── check.jsp               # 登入驗證
+│   │   ├── issignin.jsp            # 登入狀態檢查（被各頁面 include）
+│   │   ├── setup.jsp               # 會員設定
+│   │   ├── updatemember.jsp        # 更新會員資料
+│   │   └── addvip.jsp              # 註冊處理
+│   │
+│   ├── cart/                       # 購物車與訂單
+│   │   ├── car.jsp                 # 購物車頁面
+│   │   ├── addtocar.jsp            # 加入購物車
+│   │   ├── shopcar_drop.jsp        # 移除購物車商品
+│   │   ├── buy.jsp                 # 結帳處理
+│   │   └── order.jsp               # 訂單記錄
+│   │
+│   ├── admin/                      # 後台管理
+│   │   ├── back_manage.jsp         # 管理主頁（訂單管理）
+│   │   ├── back_new.jsp            # 新增商品頁
+│   │   ├── back_reset.jsp          # 修改商品頁
+│   │   ├── back_delete.jsp         # 刪除商品頁
+│   │   ├── addproduct.jsp          # 新增商品處理
+│   │   ├── alterproduct.jsp        # 修改商品處理
+│   │   ├── deleteproduct.jsp       # 刪除商品處理
+│   │   └── resetproduct.jsp        # 修改商品表單
+│   │
+│   ├── misc/                       # 其他功能
+│   │   ├── add.jsp                 # 新增商品評論
+│   │   ├── add2.jsp                # 新增回饋意見
+│   │   ├── response.jsp            # 回饋表單意見（後台）
+│   │   └── return.jsp              # 退貨處理
+│   │
+│   └── assets/
+│       ├── css/                    # 樣式表
+│       ├── js/                     # JavaScript
+│       └── images/                 # 商品圖片與素材
 │
 ├── database/
-│   ├── album.sql               # 專輯資料庫結構與資料
-│   └── store.sql               # 商店資料庫結構與資料
+│   ├── album.sql                   # 網站使用的資料庫（結構與資料）
+│   └── store.sql                   # 早期版本的資料庫，網站未使用
 │
 ├── .gitignore
 └── README.md
 ```
+
+> 各 JSP 之間以相對路徑（`../auth/login.jsp`、`../assets/...`）互相連結；資料庫內的圖片路徑（如 `assets/images/free.jpeg`）由頁面加上 `../` 輸出。
 
 ## 快速開始
 
@@ -159,18 +163,26 @@ CD510/
 | **JDK** | 8+ |
 | **MySQL** | 8.0 |
 | **Tomcat** | 10.0 |
+| **JDBC 驅動** | MySQL Connector/J 8.x |
 
 ### 安裝步驟
 
-1. 匯入資料庫
+1. 匯入資料庫（網站只使用 `album`）
 
 ```bash
 mysql -u root -p < database/album.sql
-mysql -u root -p < database/store.sql
 ```
 
-2. 修改 `config.jsp` 中的資料庫連線設定（帳號、密碼）
+2. 把 MySQL Connector/J 的 jar 檔放到 Tomcat 的 `lib/` 目錄。
 
-3. 將專案部署至 Tomcat 的 `webapps/` 目錄
+3. 資料庫連線帳號密碼寫死為 `root` / `1234`，除了 `src/config.jsp`，多數 JSP 也各自建立連線。請讓本機 MySQL 使用相同帳密，或在 `src/` 內全域取代 `getConnection(url,"root","1234")`。
 
-4. 啟動 Tomcat，瀏覽 `http://localhost:8080/CD510/`
+4. 將 `src/` 部署為 Tomcat 的 `CD510` 應用程式
+
+```bash
+cp -R src "$CATALINA_HOME/webapps/CD510"
+```
+
+5. 啟動 Tomcat，瀏覽 `http://localhost:8080/CD510/`（會自動導向 `pages/index.jsp`）。
+
+6. 後台：以 `vip_id` 為 1 的帳號登入（帳號密碼見 `database/album.sql` 的 `vip` 資料）。
