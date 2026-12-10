@@ -5,8 +5,16 @@
 if(session.getAttribute("username") != null ){
     if(request.getParameter("username")!=null){
 
-	sql = "UPDATE `vip` SET `sex` = '"+request.getParameter("gender")+"',`email` = '"+request.getParameter("location")+"',`phone` = '"+request.getParameter("phone")+"',`vip_name` = '"+request.getParameter("name")+"',`vip_password`= '"+request.getParameter("password")+"' WHERE vip_account = '"+request.getParameter("username")+"' ";
-	con.createStatement().executeUpdate(sql);	
+	sql = "UPDATE `vip` SET `sex` = ?,`email` = ?,`phone` = ?,`vip_name` = ?,`vip_password`= ? WHERE vip_account = ?";
+	PreparedStatement pstmt = con.prepareStatement(sql);
+	pstmt.setString(1, request.getParameter("gender"));
+	pstmt.setString(2, request.getParameter("location"));
+	pstmt.setString(3, request.getParameter("phone"));
+	pstmt.setString(4, request.getParameter("name"));
+	pstmt.setString(5, request.getParameter("password"));
+	pstmt.setString(6, request.getParameter("username"));
+	pstmt.executeUpdate();
+	pstmt.close();
 	con.close();//結束資料庫連結
 	out.print("<script>alert('更新成功 ! ');location.href='../auth/setup.jsp'</script>");
 	}

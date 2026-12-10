@@ -66,8 +66,10 @@ try {
             String sql = "USE album";
             con.createStatement().execute(sql);      
 
-            sql = "SELECT * FROM `product` WHERE `id` = '"+pro_id+"'";
-            ResultSet rs = con.createStatement().executeQuery(sql);
+            sql = "SELECT * FROM `product` WHERE `id` = ?";
+            PreparedStatement pstmt = con.prepareStatement(sql);
+            pstmt.setString(1, pro_id);
+            ResultSet rs = pstmt.executeQuery();
             
             rs.next();
             out.print("<section>");
@@ -96,6 +98,8 @@ try {
             out.print("</div>");
             out.print("</div>");
             out.print("</section>");
+            rs.close();
+            pstmt.close();
         }
 //Step 6: 關閉連線
         con.close();
@@ -135,14 +139,20 @@ try {
             con.createStatement().execute(sql);
 //Step 4: 執行 SQL 指令, 若要操作記錄集, 需使用executeQuery, 才能傳回ResultSet
             String comm = request.getParameter("gopro");
-            sql="SELECT * FROM `message` WHERE `id` = '"+pro_id+"'"; //算出共幾筆留言
-            ResultSet rs=con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY).executeQuery(sql);
+            sql="SELECT * FROM `message` WHERE `id` = ?"; //算出共幾筆留言
+            PreparedStatement pstmt = con.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+            pstmt.setString(1, pro_id);
+            ResultSet rs=pstmt.executeQuery();
             rs.last();
             int total_content = rs.getRow();
+            rs.close();
+            pstmt.close();
 //Step 5: 顯示結果
 
-            sql = "SELECT * FROM `message` WHERE `id` = '"+pro_id+"' ORDER BY `message_id` DESC";
-            rs = con.createStatement().executeQuery(sql);
+            sql = "SELECT * FROM `message` WHERE `id` = ? ORDER BY `message_id` DESC";
+            pstmt = con.prepareStatement(sql);
+            pstmt.setString(1, pro_id);
+            rs = pstmt.executeQuery();
             while(rs.next()){
                     out.print("<div class='condetail'>");
                     out.print("<img class='conimg' src='../assets/images/person.png'>");
@@ -150,6 +160,8 @@ try {
                     out.print("<div class='star'><img  class='default' src='../assets/images/star.png'><img  class='default' src='../assets/images/star.png' ><img  class='default' src='../assets/images/star.png' ><img  class='default' src='../assets/images/star.png' ><img  class='default' src='../assets/images/star.png' ></div>");
                     out.print("<h4>"+rs.getString(5)+"</h4></span></div><hr>");
                 }
+            rs.close();
+            pstmt.close();
 //Step 6: 關閉連線
           con.close();
       }

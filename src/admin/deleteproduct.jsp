@@ -13,8 +13,11 @@
 			String sql="USE album";
 			con.createStatement().execute(sql);
 			String i = request.getParameter("goods");
-			sql = "DELETE FROM `product` WHERE `name`='"+i+"'";
-		    con.createStatement().executeUpdate(sql);
+			sql = "DELETE FROM `product` WHERE `name`=?";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			pstmt.setString(1, i);
+		    pstmt.executeUpdate();
+			pstmt.close();
             con.close();
 			out.print("<script>alert('刪除成功！');location.href='../admin/back_delete.jsp'</script>");
 		   

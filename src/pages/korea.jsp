@@ -80,11 +80,15 @@ try {
             sql="USE `album`";
             con.createStatement().execute(sql);
             String kinds = "韓語";
-            String a = "SELECT DISTINCT `singer`,`singer_intro`,`singer_img` FROM `product` WHERE `kind` ='"+kinds+"'";
-            ResultSet b = con.createStatement().executeQuery(a);
+            String a = "SELECT DISTINCT `singer`,`singer_intro`,`singer_img` FROM `product` WHERE `kind` =?";
+            PreparedStatement pstmt = con.prepareStatement(a);
+            pstmt.setString(1, kinds);
+            ResultSet b = pstmt.executeQuery();
             while(b.next()){
-                String product2 = "SELECT * FROM `product` WHERE `singer` = '"+b.getString(1)+"'";
-                ResultSet rs2 = con.createStatement().executeQuery(product2);
+                String product2 = "SELECT * FROM `product` WHERE `singer` = ?";
+                PreparedStatement pstmt2 = con.prepareStatement(product2);
+                pstmt2.setString(1, b.getString(1));
+                ResultSet rs2 = pstmt2.executeQuery();
                 out.print("<div class='product_detail'>");
                     out.print("<img class='product_picture' src='../"+b.getString(3)+"'>");
                     out.print("<div class='product_text'>");
@@ -109,7 +113,11 @@ try {
                 }
                 out.print("</div>");
                 out.print("</div><hr>");
+                rs2.close();
+                pstmt2.close();
             }
+            b.close();
+            pstmt.close();
 
             
 //Step 6: 關閉連線

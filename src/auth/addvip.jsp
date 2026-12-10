@@ -34,20 +34,28 @@ try {
          String new_phone = request.getParameter("phone");
          String new_email = request.getParameter("location");
          String new_gender = request.getParameter("gender");
-         sql="select `vip_account` FROM `vip` WHERE `vip_account`='"+new_username+"' ";
+         sql="select `vip_account` FROM `vip` WHERE `vip_account`=?";
          boolean ismuilt = false;
-		   ResultSet ris = con.createStatement().executeQuery(sql);
+		   PreparedStatement pstmt = con.prepareStatement(sql);
+		   pstmt.setString(1, new_username);
+		   ResultSet ris = pstmt.executeQuery();
 //Step 4: 執行 SQL 指令	
 			while(ris.next())
 			{
             ismuilt=true;
          };
+		   ris.close();
+		   pstmt.close();
 		   if(request.getParameter("username") !=null && !request.getParameter("username").equals("") 
 	          && request.getParameter("password") != null && !request.getParameter("password").equals(""))
              {
-           sql= "SELECT * FROM `vip` WHERE `vip_account`='" +request.getParameter("username") + 
-	       "'  AND `vip_password`='" + request.getParameter("password") + "'"  ; 
-	          ResultSet rs =con.createStatement().executeQuery(sql);
+           sql= "SELECT * FROM `vip` WHERE `vip_account`=? AND `vip_password`=?";
+	          pstmt = con.prepareStatement(sql);
+	          pstmt.setString(1, request.getParameter("username"));
+	          pstmt.setString(2, request.getParameter("password"));
+	          ResultSet rs = pstmt.executeQuery();
+	          rs.close();
+	          pstmt.close();
 		
 		
 			if(ismuilt){
@@ -56,14 +64,16 @@ try {
 			}
 			else{
             sql="INSERT `vip`(`vip_name`, `vip_account`, `vip_password`, `email`, `phone`, `sex`)";
-            sql+="VALUES('" +new_name+ "', ";
-            sql+="'"+new_username+"', ";
-            sql+="'"+new_password+"', ";
-            sql+="'"+new_email+"\', ";
-            sql+="'"+new_phone+"\', ";
-            sql+="'"+new_gender+"') ";
-	
-            con.createStatement().execute(sql);
+            sql+="VALUES(?, ?, ?, ?, ?, ?)";
+            pstmt = con.prepareStatement(sql);
+            pstmt.setString(1, new_name);
+            pstmt.setString(2, new_username);
+            pstmt.setString(3, new_password);
+            pstmt.setString(4, new_email);
+            pstmt.setString(5, new_phone);
+            pstmt.setString(6, new_gender);
+            pstmt.execute();
+            pstmt.close();
             out.println("註冊成功，三秒後自動回到登入頁面");
             out.print("<meta http-equiv='refresh' content='3; url=../auth/login.jsp'>");
 			}

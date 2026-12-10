@@ -59,8 +59,10 @@
               String sql="use album";
               con.createStatement().execute(sql);
 			  String name=request.getParameter("goods");
-			  String sql1 = "SELECT * FROM `product` WHERE `name`='"+name+"'";
-			  ResultSet rs1 =con.createStatement().executeQuery(sql1);
+			  String sql1 = "SELECT * FROM `product` WHERE `name`=?";
+			  PreparedStatement pstmt = con.prepareStatement(sql1);
+			  pstmt.setString(1, name);
+			  ResultSet rs1 = pstmt.executeQuery();
 			  if(rs1.next())
 			  {
 			  %>
@@ -78,7 +80,10 @@
             <div>發片時間：<input type="text" class="text_input" name="pubtime" value = "<%=rs1.getString(12)%>"></div><br>
             
             
-            <%con.close();}%>
+            <%}
+            rs1.close();
+            pstmt.close();
+            con.close();%>
     
 
             <div class="btn-group">

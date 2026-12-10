@@ -56,8 +56,10 @@
     Connection con=DriverManager.getConnection(url,"root","1234");
     String sql="USE album";
     con.createStatement().execute(sql);
-    sql = "SELECT * FROM `product` WHERE `name` LIKE'%"+search+"%'";
-    ResultSet rs = con.createStatement().executeQuery(sql);
+    sql = "SELECT * FROM `product` WHERE `name` LIKE ?";
+    PreparedStatement pstmt = con.prepareStatement(sql);
+    pstmt.setString(1, "%"+search+"%");
+    ResultSet rs = pstmt.executeQuery();
     while(rs.next())
     {
         out.print("<article>");
@@ -84,6 +86,8 @@
         out.print("</section>");
         out.print("<hr></article>");
     }
+        rs.close();
+        pstmt.close();
         con.close();
 %>
 </main>

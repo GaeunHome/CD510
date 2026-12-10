@@ -88,16 +88,20 @@ else{
                 if(session.getAttribute("username") != null ) {
 					String getuser = "";
 					Object ob_get_user = session.getAttribute("username");                    
-                    String car = "SELECT * FROM `car` WHERE `mem_id` ='"+ob_get_user+"'";
-                    ResultSet first = con.createStatement().executeQuery(car);
+                    String car = "SELECT * FROM `car` WHERE `mem_id` =?";
+                    PreparedStatement pstmt = con.prepareStatement(car);
+                    pstmt.setString(1, ob_get_user.toString());
+                    ResultSet first = pstmt.executeQuery();
                     String product = "SELECT * FROM `product`"; 
-                    ResultSet rs = con.createStatement().executeQuery(car);
+                    ResultSet rs = null;
                     while(first.next()){
                         try {
                             String pro_id = first.getString(1);
                             String count = first.getString(3);
-                            product = "SELECT * FROM `product` WHERE `id` = '"+pro_id+"'";
-                            rs = con.createStatement().executeQuery(product);
+                            product = "SELECT * FROM `product` WHERE `id` = ?";
+                            PreparedStatement pstmt2 = con.prepareStatement(product);
+                            pstmt2.setString(1, pro_id);
+                            rs = pstmt2.executeQuery();
                             while(rs.next()){
                                 String img = rs.getString(2);
                                 String name = rs.getString(3);
@@ -125,6 +129,8 @@ else{
                                 out.print("</form>");
                                 out.print("</div></div></section></article>");
                             }
+                            rs.close();
+                            pstmt2.close();
                         }
                         catch(Exception e)
                         {
@@ -132,6 +138,8 @@ else{
                             out.println(e);
                         }
                     }
+                    first.close();
+                    pstmt.close();
                 con.close();
                 }
                 else {

@@ -20,8 +20,10 @@ try {
 			sql="use album";
 			con.createStatement().execute(sql);
 			//從表格傳遞中文到資料庫, 必須使用getBytes("ISO-8859-1"),"UTF-8"編碼
-			sql = "SELECT * FROM `car` WHERE `mem_id`='"+session.getAttribute("username").toString()+"'";
-			ResultSet rs = con.createStatement().executeQuery(sql);
+			sql = "SELECT * FROM `car` WHERE `mem_id`=?";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			pstmt.setString(1, session.getAttribute("username").toString());
+			ResultSet rs = pstmt.executeQuery();
 			String local = request.getParameter("local");
 			String pay = request.getParameter("pay");
 			Date d = new Date();
@@ -29,21 +31,42 @@ try {
 			String now = df.format(d);
 			while(rs.next())
 			{
-				sql = "INSERT `orders`(`pro_id`,`vip_id`,`pro_count`,`pay`,`local`,`time`) "+"VALUE('"+rs.getString(1)+"','"+rs.getString(2)+"','"+rs.getInt(3)+"','"+pay+"','"+local+"','"+now+"')";
-				con.createStatement().executeUpdate(sql);
-				sql = "SELECT `amount` FROM `product` WHERE `id`='"+rs.getInt(1)+"'";
-				ResultSet re = con.createStatement().executeQuery(sql);
+				sql = "INSERT `orders`(`pro_id`,`vip_id`,`pro_count`,`pay`,`local`,`time`) "+"VALUE(?,?,?,?,?,?)";
+				PreparedStatement insertOrder = con.prepareStatement(sql);
+				insertOrder.setString(1, rs.getString(1));
+				insertOrder.setString(2, rs.getString(2));
+				insertOrder.setInt(3, rs.getInt(3));
+				insertOrder.setString(4, pay);
+				insertOrder.setString(5, local);
+				insertOrder.setString(6, now);
+				insertOrder.executeUpdate();
+				insertOrder.close();
+				sql = "SELECT `amount` FROM `product` WHERE `id`=?";
+				PreparedStatement selectStock = con.prepareStatement(sql);
+				selectStock.setInt(1, rs.getInt(1));
+				ResultSet re = selectStock.executeQuery();
 				int stock = 0;
 				while(re.next())
 				{
 					stock = re.getInt(1);
 				}
+				re.close();
+				selectStock.close();
 				stock = stock - rs.getInt(3);
-				sql = "UPDATE `product` SET `amount`='"+stock+"' WHERE `id`='"+rs.getInt(1)+"'";
-				con.createStatement().executeUpdate(sql);
+				sql = "UPDATE `product` SET `amount`=? WHERE `id`=?";
+				PreparedStatement updateStock = con.prepareStatement(sql);
+				updateStock.setInt(1, stock);
+				updateStock.setInt(2, rs.getInt(1));
+				updateStock.executeUpdate();
+				updateStock.close();
 			}
-			sql = "DELETE FROM `car` WHERE `mem_id`='"+session.getAttribute("username").toString()+"'";
-		con.createStatement().executeUpdate(sql);
+			rs.close();
+			pstmt.close();
+			sql = "DELETE FROM `car` WHERE `mem_id`=?";
+		pstmt = con.prepareStatement(sql);
+		pstmt.setString(1, session.getAttribute("username").toString());
+		pstmt.executeUpdate();
+		pstmt.close();
 //Step 6: 關閉連線
 		con.close();
 		}
