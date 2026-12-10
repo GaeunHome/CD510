@@ -31,11 +31,14 @@
 //Step 4: 執行 SQL 指令
             String email = request.getParameter("email");
             sql="INSERT `response` ( `name`, `email`, `date`, `content`) ";
-            sql+="VALUES ('" + new_name + "', ";
-            sql+="'" + email +"',";
-            sql+="'" + new_date +"',";
-            sql+="'"+ new_content +"')";
-            con.createStatement().execute(sql);
+            sql+="VALUES (?, ?, ?, ?)";
+            PreparedStatement pstmt = con.prepareStatement(sql);
+            pstmt.setString(1, new_name);
+            pstmt.setString(2, email);
+            pstmt.setString(3, new_date.toString());
+            pstmt.setString(4, new_content);
+            pstmt.execute();
+            pstmt.close();
 //Step 6: 關閉連線
            con.close();
 //Step 5: 顯示結果 

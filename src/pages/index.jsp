@@ -288,8 +288,11 @@ try {
 			   {
 				   count = count+1;
 				   countString = String.valueOf(count);
-				   sql = "UPDATE `counter` SET `count` = " + countString;
-				   con.createStatement().execute(sql);
+				   sql = "UPDATE `counter` SET `count` = ?";
+				   PreparedStatement pstmt = con.prepareStatement(sql);
+				   pstmt.setInt(1, count);
+				   pstmt.execute();
+				   pstmt.close();
 			   }
 			  out.print("<h5>瀏覽人數："+ count +"</h5>"); 
 		   }  

@@ -33,9 +33,12 @@
                     	con.createStatement().execute("USE album");
                     String sql = "";
 				
-					sql = "select `buy_count` FROM `car` WHERE `mem_id`='"+getuser+"'AND `procar_id`='"+pro_id+"' ";
+					sql = "select `buy_count` FROM `car` WHERE `mem_id`=? AND `procar_id`=?";
 					boolean ismuilt = false;
-					ResultSet cc = con.createStatement().executeQuery(sql);
+					PreparedStatement pstmt = con.prepareStatement(sql);
+					pstmt.setString(1, getuser);
+					pstmt.setString(2, pro_id);
+					ResultSet cc = pstmt.executeQuery();
 					while(cc.next())
 					{
 						ismuilt = true;
@@ -43,15 +46,21 @@
 						int number1 = Integer.parseInt(number);
 						int number2 = Integer.parseInt(count);
 						int number3 = (number1+number2);
-						
-						sql = "UPDATE `car` SET `porcar`='"+ number3 +"' WHERE `mem_id`='"+getuser+"'AND `procar_id`='"+pro_id+"' ";
+						//原本在這裡組了一句 UPDATE 但從來沒有執行（欄位 porcar 也不存在），已在購物車的商品不會累加數量；維持原行為，只拿掉沒執行的 SQL 字串
 					}
+					cc.close();
+					pstmt.close();
 					if(ismuilt){
 
 					}
 					else {
-						sql = "INSERT `car`(procar_id, mem_id, buy_count) "+"VALUES('"+pro_id+"','"+getuser+"','"+count+"')";
-                    	int no = con.createStatement().executeUpdate(sql); 
+						sql = "INSERT `car`(procar_id, mem_id, buy_count) "+"VALUES(?,?,?)";
+						pstmt = con.prepareStatement(sql);
+						pstmt.setString(1, pro_id);
+						pstmt.setString(2, getuser);
+						pstmt.setString(3, count);
+                    	int no = pstmt.executeUpdate(); 
+						pstmt.close();
 					}
 					con.close();
                     out.print("<meta http-equiv='refresh' content='0;url=../cart/car.jsp'>");

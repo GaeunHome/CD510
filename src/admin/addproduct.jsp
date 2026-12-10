@@ -80,8 +80,21 @@
            Connection con=DriverManager.getConnection(url,"root","1234");
            String sql="USE album";
            con.createStatement().execute(sql);
-           String sql1 ="INSERT INTO `product`(`img`,`name`,`singer`,`singer_img`,`singer_intro`,`price`,`amount`,`introduction`,`kind`,`company`,`pubtime`)"+"values('"+img+"','"+name+"','"+singer+"','"+singer_img+"','"+singer_intro+"','"+price+"','"+amount+"','"+introduce+"','"+kind+"','"+company+"','"+pubtime+"')"; 
-           con.createStatement().executeUpdate(sql1);
+           String sql1 ="INSERT INTO `product`(`img`,`name`,`singer`,`singer_img`,`singer_intro`,`price`,`amount`,`introduction`,`kind`,`company`,`pubtime`)"+"values(?,?,?,?,?,?,?,?,?,?,?)";
+           PreparedStatement pstmt = con.prepareStatement(sql1);
+           pstmt.setString(1, img);
+           pstmt.setString(2, name);
+           pstmt.setString(3, singer);
+           pstmt.setString(4, singer_img);
+           pstmt.setString(5, singer_intro);
+           pstmt.setString(6, price);
+           pstmt.setString(7, amount);
+           pstmt.setString(8, introduce);
+           pstmt.setString(9, kind);
+           pstmt.setString(10, company);
+           pstmt.setString(11, pubtime);
+           pstmt.executeUpdate();
+           pstmt.close();
            out.print("<script>alert('新增成功');location.href='../admin/back_new.jsp'</script>");
        
 		   con.close();

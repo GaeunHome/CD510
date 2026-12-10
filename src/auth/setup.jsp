@@ -13,8 +13,10 @@
 <body>
 <%
 if(session.getAttribute("username") != null ){
-    sql = "SELECT * FROM `vip` WHERE `vip_account`='" + session.getAttribute("username")+"';"; 
-	ResultSet rs = con.createStatement().executeQuery(sql);
+    sql = "SELECT * FROM `vip` WHERE `vip_account`=?";
+	PreparedStatement pstmt = con.prepareStatement(sql);
+	pstmt.setString(1, session.getAttribute("username").toString());
+	ResultSet rs = pstmt.executeQuery();
 	String username="", password="", name="", email="", phone="", gender="";
 	while(rs.next()){
 	    username = rs.getString("vip_account");
@@ -24,6 +26,8 @@ if(session.getAttribute("username") != null ){
         phone = rs.getString("phone");
         gender = rs.getString("sex");
 	}
+	rs.close();
+	pstmt.close();
     con.close();//結束資料庫連結
 %>
     <div id="container2">

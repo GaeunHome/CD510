@@ -68,20 +68,28 @@ try {
                 out.print("<div class='big'><div class='mid'>");
                 out.print("<div class='list1'>");
                 out.print("<div>訂單號碼："+rs.getInt(1)+"</div><br>");
-                String product = "SELECT * FROM `product` WHERE `id` ='"+rs.getString(3)+"'";
+                String product = "SELECT * FROM `product` WHERE `id` =?";
                 out.print("<div>產品數量："+rs.getInt(4)+"</div><br>");
-                ResultSet rs2 = con.createStatement().executeQuery(product);
+                PreparedStatement pstmt2 = con.prepareStatement(product);
+                pstmt2.setString(1, rs.getString(3));
+                ResultSet rs2 = pstmt2.executeQuery();
                 while (rs2.next())
                 {   
                     int price = rs2.getInt(7);
                     out.print("<div>訂單金額："+(price*count)+"</div><br>");  
                 }
-                String vip = "SELECT * FROM `vip` WHERE `vip_account` ='"+rs.getString(2)+"'";
-                ResultSet rs3 = con.createStatement().executeQuery(vip);
+                rs2.close();
+                pstmt2.close();
+                String vip = "SELECT * FROM `vip` WHERE `vip_account` =?";
+                PreparedStatement pstmt3 = con.prepareStatement(vip);
+                pstmt3.setString(1, rs.getString(2));
+                ResultSet rs3 = pstmt3.executeQuery();
                 while (rs3.next())
                 {   
                     out.print("<div>會員姓名："+rs3.getString(2)+"</div><br>");
                 }
+                rs3.close();
+                pstmt3.close();
                 out.print("<div>付款方式："+rs.getString(5)+"</div><br>");
                 out.print("<div>送貨地點："+rs.getString(6)+"</div><br>");
                 out.print("<div>訂購時間："+rs.getString(7)+"</div><br>");
@@ -126,20 +134,28 @@ try {
                 out.print("<div class='list1'>");
                 out.print("<div>訂單號碼："+rs.getInt(1)+"</div><br>");
                 out.print("<div>產品數量："+rs.getInt(4)+"</div><br>");
-                String product = "SELECT * FROM `product` WHERE `id` ='"+rs.getString(2)+"'";
-                ResultSet rs2 = con.createStatement().executeQuery(product);
+                String product = "SELECT * FROM `product` WHERE `id` =?";
+                PreparedStatement pstmt2 = con.prepareStatement(product);
+                pstmt2.setString(1, rs.getString(2));
+                ResultSet rs2 = pstmt2.executeQuery();
                 while (rs2.next())
                 {   
                     int price = rs2.getInt(7);
                     out.print("<div>訂單金額："+(price*count)+"</div><br>");
                     out.print("<div>產品："+rs2.getString(3)+"</div><br>");
                 }
-                String vip = "SELECT * FROM `vip` WHERE `vip_account` ='"+rs.getString(3)+"'";
-                ResultSet rs3 = con.createStatement().executeQuery(vip);
+                rs2.close();
+                pstmt2.close();
+                String vip = "SELECT * FROM `vip` WHERE `vip_account` =?";
+                PreparedStatement pstmt3 = con.prepareStatement(vip);
+                pstmt3.setString(1, rs.getString(3));
+                ResultSet rs3 = pstmt3.executeQuery();
                 while (rs3.next())
                 {   
                     out.print("<div>會員姓名："+rs3.getString(2)+"</div><br>");
                 }
+                rs3.close();
+                pstmt3.close();
                 out.print("</div></div></div>");
             }
 //Step 6: 關閉連線

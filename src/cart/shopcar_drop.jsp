@@ -7,8 +7,12 @@
 	con.createStatement().execute(sql);
 	try{
 		int cancel = Integer.parseInt(request.getParameter("cancel"));		
-		sql = "DELETE FROM `car` WHERE `mem_id`='"+session.getAttribute("username")+"'AND `procar_id`='"+cancel+"'";
-		con.createStatement().execute(sql);
+		sql = "DELETE FROM `car` WHERE `mem_id`=? AND `procar_id`=?";
+		PreparedStatement pstmt = con.prepareStatement(sql);
+		pstmt.setString(1, (String) session.getAttribute("username"));
+		pstmt.setInt(2, cancel);
+		pstmt.execute();
+		pstmt.close();
 		out.print("<script> window.location='../cart/car.jsp'</script>");
 	}			
 	catch(Exception e){

@@ -88,12 +88,16 @@ else{
 					Object ob_get_user = session.getAttribute("username");
 					if(ob_get_user != null)
 					    user = ob_get_user.toString();
-                    String order = "SELECT * FROM `orders` WHERE `vip_id` = '"+user+"'";
-                    ResultSet first = con.createStatement().executeQuery(order);
+                    String order = "SELECT * FROM `orders` WHERE `vip_id` = ?";
+                    PreparedStatement pstmt = con.prepareStatement(order);
+                    pstmt.setString(1, user);
+                    ResultSet first = pstmt.executeQuery();
                     while(first.next()) {
                         String id = first.getString(2);
-                        String product = "SELECT * FROM `product` WHERE `id` = '"+id+"'";
-                        ResultSet rs = con.createStatement().executeQuery(product);
+                        String product = "SELECT * FROM `product` WHERE `id` = ?";
+                        PreparedStatement pstmt2 = con.prepareStatement(product);
+                        pstmt2.setString(1, id);
+                        ResultSet rs = pstmt2.executeQuery();
                         while(rs.next()) {
                         out.print("<section class='carda'>");
                         out.print("<div class='flexb'>");
@@ -108,7 +112,11 @@ else{
                         out.print("<a href='../pages/aboutus.jsp'><button type='button' class='loginbutton'>聯絡我們</button></a>");
                         out.print("</div></div></section>");
                         }
+                        rs.close();
+                        pstmt2.close();
                     }
+                    first.close();
+                    pstmt.close();
 
                 con.close();
                 }
